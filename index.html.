@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Portal Edukasi Finansial Interaktif</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background-color: #f0f4f8;
+  color: #333;
+}
+h1 {
+  color: #2a7ae2;
+  text-align: center;
+  margin-bottom: 30px;
+}
+section {
+  margin-bottom: 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+section button {
+  width: 100%;
+  text-align: left;
+  padding: 15px;
+  background-color: #2a7ae2;
+  color: white;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+section button:hover { background-color: #1966b2; }
+.content {
+  padding: 15px;
+  display: none;
+  animation: fadeIn 0.5s;
+}
+.highlight { color:#e91e63; font-weight:bold; cursor:help; position:relative; }
+.tooltip { visibility:hidden; background:black; color:white; text-align:center; padding:3px 6px; border-radius:4px;
+position:absolute; z-index:1; bottom:125%; left:50%; transform:translateX(-50%); opacity:0; transition:opacity 0.3s; font-size:12px; }
+.highlight:hover .tooltip { visibility:visible; opacity:1; }
+@keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+ul { margin-top:10px; }
+.tip { background-color:#e7f3ff; padding:8px; border-left:4px solid #2a7ae2; margin-top:10px; border-radius:4px; }
+.progress-container { width:100%; background:#ddd; border-radius:4px; margin-bottom:20px; }
+.progress-bar { width:0%; height:15px; background:#2a7ae2; border-radius:4px; transition:0.4s; }
+canvas { display:block; margin:15px auto; max-width:100%; }
+</style>
+</head>
+<body>
+
+<h1>Portal Edukasi Finansial Interaktif</h1>
+
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<section>
+<button>Obligasi</button>
+<div class="content">
+<p><strong>Obligasi</strong> = surat utang dari pemerintah/perusahaan. Kamu pinjamkan uang → mendapat <span class="highlight">bunga</span>.</p>
+<ul>
+<li><span class="highlight">Jenis:</span> Pemerintah, Korporasi, Konversi</li>
+<li><span class="highlight">Keuntungan:</span> Pendapatan tetap</li>
+<li><span class="highlight">Risiko:</span> Gagal bayar, fluktuasi suku bunga</li>
+</ul>
+<div class="tip">
+<strong>Tips Pemula:</strong> Mulai dari obligasi pemerintah.<br>
+<strong>Tips Sepuh:</strong> Pilih rating tinggi AAA/AA, perhatikan jatuh tempo dan diversifikasi.
+</div>
+<p>Contoh: Pinjam Rp1.000.000, bunga 5%/tahun → Rp50.000 per tahun.</p>
+</div>
+</section>
+
+<section>
+<button>Saham</button>
+<div class="content">
+<p><strong>Saham</strong> = bukti kepemilikan perusahaan. Untung dari <span class="highlight">dividen</span> + harga naik.</p>
+<ul>
+<li><span class="highlight">Jenis:</span> Biasa, Preferen</li>
+<li><span class="highlight">Keuntungan:</span> Potensi tinggi</li>
+<li><span class="highlight">Risiko:</span> Harga fluktuatif</li>
+</ul>
+<div class="tip">
+<strong>Tips Pemula:</strong> Mulai saham blue chip.<br>
+<strong>Tips Sepuh:</strong> Periksa laporan keuangan, P/E ratio, ROE, dividen yield.
+</div>
+<p>Contoh: Beli 10 saham Rp10.000 → naik ke Rp12.000 → untung Rp20.000 + dividen.</p>
+<canvas id="stockChart" width="400" height="150"></canvas>
+<p>Cara baca chart: garis tren, volume, moving average.</p>
+</div>
+</section>
+
+<section>
+<button>Cryptocurrency</button>
+<div class="content">
+<p><strong>Crypto</strong> = mata uang digital di <span class="highlight">blockchain</span>.</p>
+<ul>
+<li><span class="highlight">Keuntungan:</span> Potensi tinggi, transaksi global</li>
+<li><span class="highlight">Risiko:</span> Sangat fluktuatif, keamanan digital</li>
+</ul>
+<div class="tip">
+<strong>Tips Pemula:</strong> Mulai jumlah kecil, simpan wallet aman.<br>
+<strong>Tips Sepuh:</strong> Periksa fundamental, tetapkan risiko 5–10% portofolio.
+</div>
+<p>Contoh: Beli 0.01 BTC seharga Rp6 juta → naik jadi Rp7 juta → untung Rp1 juta.</p>
+<canvas id="cryptoChart" width="400" height="150"></canvas>
+<p>Cara baca crypto: candlestick, support/resistance, jangan FOMO.</p>
+<p>Referensi: <a href="https://www.investopedia.com/" target="_blank">Investopedia</a></p>
+</div>
+</section>
+
+<script>
+// Collapsible
+const sections = document.querySelectorAll("section button");
+sections.forEach((btn,i) => {
+  btn.addEventListener("click", () => {
+    const content = btn.nextElementSibling;
+    content.style.display = content.style.display === "block" ? "none" : "block";
+    updateProgress();
+  });
+});
+
+// Progress bar
+function updateProgress() {
+  const contents = document.querySelectorAll(".content");
+  let opened = 0;
+  contents.forEach(c => { if(c.style.display==="block") opened++; });
+  const percent = (opened / contents.length) * 100;
+  document.getElementById("progressBar").style.width = percent + "%";
+}
+
+// Chart mini simulasi
+function drawChart(canvasId, data, color){
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.beginPath();
+  ctx.moveTo(0, c.height - data[0]);
+  for(let i=1;i<data.length;i++){
+    ctx.lineTo(i*(c.width/data.length), c.height - data[i]);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+drawChart("stockChart",[10,12,11,13,15,14,16,18,17], "#2a7ae2");
+drawChart("cryptoChart",[5,7,6,8,9,11,10,12,11], "#e91e63");
+
+</script>
+
+</body>
+</html>
